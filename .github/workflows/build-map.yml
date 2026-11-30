@@ -1,4 +1,4 @@
-            name: Build SpeedCam v10.19 map test
+name: Build SpeedCam v10.19 map test
 on:
   workflow_dispatch:
 permissions:
@@ -47,34 +47,6 @@ jobs:
               new-instance v4, Ljava/io/IOException;
               const-string v5, "No roads returned; retry later"
               invoke-direct {v4, v5}, Ljava/io/IOException;-><init>(Ljava/lang/String;)V
-              throw v4
-              :sc_nonempty
-              .line 118
-              new-instance v4, Ljava/io/File;''')
-          change(p, '    :catch_0\n    move-exception v0', '''    :catch_0
-              move-exception v0
-              const-string v1, "SpeedCamMap"
-              const-string v2, "Road fetch failed; retry later"
-              invoke-static {v1, v2, v0}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I''')
-          change(root/'apktool.yml', 'versionCode: 25', 'versionCode: 29')
-          change(root/'apktool.yml', 'versionName: 10.15', 'versionName: 10.19-map-test')
-          PY
-      - name: Rebuild and sign test APK
-        run: |
-          set -euxo pipefail
-          java -jar /tmp/apktool.jar b /tmp/speedcam -o /tmp/unsigned.apk
-          BT=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
-          "$BT/zipalign" -f -p 4 /tmp/unsigned.apk /tmp/aligned.apk
-          keytool -genkeypair -keystore /tmp/speedcam-test.jks -storepass android -keypass android -alias speedcamtest -keyalg RSA -keysize 2048 -validity 10000 -dname 'CN=SpeedCam recovery test'
-          mkdir -p output
-          "$BT/apksigner" sign --ks /tmp/speedcam-test.jks --ks-pass pass:android --key-pass pass:android --out output/SpeedCam-GPS-v10.19-map-test.apk /tmp/aligned.apk
-          "$BT/apksigner" verify --verbose output/SpeedCam-GPS-v10.19-map-test.apk
-      - uses: actions/upload-artifact@v4
-        with:
-          name: SpeedCam-v10.19-map-test-APK
-          path: output/*.apk
-          if-no-files-found: error
-IOException;-><init>(Ljava/lang/String;)V
               throw v4
               :sc_nonempty
               .line 118
